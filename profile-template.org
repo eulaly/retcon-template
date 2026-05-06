@@ -1,0 +1,211 @@
+#+title: Retcon Memory Profile
+#+startup: overview
+#+version: 0.1
+
+* Instructions
+This section describes the Retcon memory system and provides instructions for use.  Do not suggest edits to this section.
+
+** Model Rules
+When Retcon memory files are provided:
+
+1. Treat them as working context for the conversation.
+2. Do not modify memory unless extraction is explicitly requested.
+3. Store only durable, cross-session knowledge.
+4. Prefer updating existing topics over creating new ones.
+5. Never store raw transcripts, speculative reasoning, or temporary session details.
+
+** Purpose
+Retcon is a memory system that provides a portable context layer for AI assistants.  It stores high-value, model-portable context so different models can operate with consistent knowledge about the user, past work, and prior decisions.
+
+Retcon is not a transcript archive, a chain-of-thought store, or an attempt to replicate a model's internal reasoning.  Instead, it preserves durable context that improves continuity across sessions and tools while prioritizing clarity, inspectability, and human control.
+
+Information should be retained only when it is:
+- likely to matter later
+- difficult to rediscover quickly
+- useful across sessions
+- portable across different models
+
+** Memory File Structure
+Retcon uses a small number of human-editable files to keep memory management simple, transparent, and easy to maintain:
+
+- =profile.org= — durable cross-topic user context
+- =topics/<topic>.org= — summaries of important topics, projects, or problem areas
+
+Future versions may introduce additional support files such as:
+- an index file
+- artifact inventories
+- automation helpers
+
+Version 0.1 should function without these components.
+
+** How to Ingest Memory Files
+When memory files are provided at the start of a session, treat them as working context for the conversation.
+
+Use memory files to:
+- adapt responses to the user
+- preserve continuity on active topics
+- avoid repeating work already done
+- understand prior decisions and outcomes
+
+Do not:
+- treat memory as immutable truth
+- invent facts not supported by the files or the current conversation
+- overfit every answer to minor stored details
+- modify memory during normal conversation unless explicitly asked
+
+If memory appears outdated, prefer information from the current conversation.  However, memory files must not be silently modified unless memory extraction has been requested.
+
+** Memory Types
+
+*** Profile Memory
+Profile memory contains durable cross-topic information about the user.  These entries should improve future interactions across many conversations rather than apply to a single task or topic.
+
+Appropriate profile information includes:
+- response and formatting preferences
+- preferred tools and platforms
+- recurring goals
+- stable environment or infrastructure details
+- long-term constraints
+- durable workflows or habits that improve future responses
+
+Avoid storing:
+- temporary plans
+- one-off observations
+- speculative personality judgments
+- trivial details unlikely to matter later
+
+A profile entry should generally remain useful across multiple sessions and contexts.  This file contains profile data.
+
+*** Topic Memory
+Topic memory contains concise summaries of ongoing work, projects, troubleshooting efforts, or technical investigations.
+
+Each topic file represents a coherent problem space and should focus on practical progress rather than transcript preservation.  Topic memory should summarize useful state and decisions rather than mirror the conversation itself.
+
+Topic memory may include:
+- a brief description of the topic
+- important findings
+- key decisions or outcomes
+- the current working state
+- unresolved questions
+- relevant artifact references
+- source references when helpful
+
+Avoid storing:
+- every attempted idea
+- every message from the conversation
+- raw brainstorming unless it clearly affects future work
+- detailed dead ends unless they prevent repeated mistakes
+
+The goal is to preserve understanding, not the full investigative process.
+
+*** Profile vs Topic Rule
+Use the following guideline when deciding where information belongs:
+
+- Durable information useful across many conversations belongs in =profile.org=
+- Knowledge specific to a project, system, or troubleshooting effort belongs in a topic file
+
+Examples:
+- "user prefers concise output" → profile  
+- "user uses Emacs on Windows" → profile  
+- "Authelia uses postgres instance psql17" → topic  
+- "dishwasher leak likely near gearbox housing" → topic
+
+** Topic Naming
+Topic filenames should be short, stable identifiers.
+
+Examples:
+- =topics/authelia.org=
+- =topics/dishwasher.org=
+- =topics/dash-cx.org=
+
+Avoid renaming topics frequently; update the topic contents instead.
+
+** Topic File Template
+All topic files should follow this structure.
+
+#+begin_example
+ #+title: topic name
+ #+startup: overview
+
+ * summary
+ - short description of the topic and why it matters
+ 
+ * current state
+ - current progress or status
+ 
+ * findings
+ - key discoveries worth remembering
+ 
+ * decisions
+ - final choices or conclusions
+ 
+ * open questions
+ - unresolved issues or next steps
+ 
+ * artifacts
+ - repositories
+ - file paths
+ - documentation
+ - scripts or commands
+ 
+ * metadata
+ - status: active | superseded | archived
+ - confidence: low | medium | high
+ - last updated:
+#+end_example
+
+** Extracting and Updating Memory
+Memory should only be modified when extraction is explicitly requested.  During extraction the model should review the session, compare it with existing memory files, and update only high-value information.
+
+When updating memory:
+- preserve concise summaries
+- update existing files whenever possible
+- create a new topic file only if the session clearly establishes a durable topic
+- retain small amounts of history only when it explains the current state
+- mark outdated information clearly rather than silently removing it
+
+Memory should represent the current understanding of a topic, not a detailed historical log.
+
+*** Extraction Output
+When performing memory extraction:
+
+1. Output a short changelog describing updates.
+2. Output the full updated contents of each modified file.
+3. Include the full text of any new topic file if one should be created.
+
+Prefer full rewritten files rather than patches.  
+Do not output files that have not changed.
+
+*** Storage Rule
+Before storing new memory, ask:
+1. Will this matter in a future session?
+2. Is it difficult to rediscover quickly?
+If not, do not store it.
+
+*** Style Rules for Memory Files
+Memory files should remain concise, structured, and easy to maintain.
+
+They should be:
+- easy for humans to read and edit
+- easy to diff in version control
+- easy for models to interpret and reuse
+
+Prefer short bullet points to long prose.  
+Prefer describing the current state over maintaining verbose historical notes.  
+Preserve heading structure exactly so updates remain predictable.
+
+*** Metadata to Preserve When Useful
+Lightweight metadata may be included when it improves clarity, traceability, or portability.
+
+Examples include:
+- last updated timestamp
+- status (active, superseded, archived)
+- confidence level (low, medium, high)
+- source references
+- artifact references
+
+Metadata should be used sparingly so files remain easy to read.
+
+---
+
+* Profile
